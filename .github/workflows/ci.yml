@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'  
   pull_request:
     branches:
       - main
@@ -23,7 +25,12 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: '1.22'
-
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "gofmt required for:"; echo "$unformatted"; exit 1
+          fi
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
@@ -31,23 +38,24 @@ jobs:
           
   test:
     runs-on: ubuntu-latest
-    container: node:20-bookworm-slim 
     steps:
-      - name: Install GCC
-        run: apt-get update && apt-get install -y build-essential   
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
           go-version: '1.22'
       - uses: actions/checkout@v4
       - run: CGO_ENABLED=1 go test -race -coverprofile=coverage.out ./...
+      - name: Coverage summary
+        run: go tool cover -func=coverage.out | tail -n 5
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.out  
         
 
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
     needs: 
         - lint
         - test 
@@ -79,7 +87,7 @@ jobs:
             # Для git-тегов вида vX.Y.Z: создает тег vX.Y.Z
             type=semver,pattern=v{{version}}
             # Тег latest: только для git-тегов (v*) или опубликованных релизов
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release' }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
 
       # Сборка, кэширование в GHA и пуш образа
       - name: Build and push Docker image
@@ -93,6 +101,7 @@ jobs:
           # Кэширование слоев в GitHub Actions Cache
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          build-args: VERSION=${{ github.ref_name }}
           
 
 
