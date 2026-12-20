@@ -1,0 +1,45 @@
+# Система контроля версий и CI/CD
+.git
+.gitignore
+.github
+.gitlab-ci.yml
+
+# Локальные бинарники, артефакты сборки и тесты
+bin/
+dist/
+build/
+tmp/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+pulse
+.env
+*.md
+# Секреты и локальные конфиги
+.env
+.env.*
+*.pem
+*.key
+*.crt
+
+# Файлы самого Docker и документация
+Dockerfile*
+docker-compose*
+docker-compose.override.yml
+.dockerignore
+README.md
+LICENSE
+docs/
+
+# Настройки IDE и системный мусор
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

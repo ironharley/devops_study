@@ -1,0 +1,98 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+env:
+  REGISTRY: docker.io
+  IMAGE_NAME: sbtdev/devops_study
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.22'
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+          
+  test:
+    runs-on: ubuntu-latest
+    container: node:20-bookworm-slim 
+    steps:
+      - name: Install GCC
+        run: apt-get update && apt-get install -y build-essential   
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.22'
+      - uses: actions/checkout@v4
+      - run: CGO_ENABLED=1 go test -race -coverprofile=coverage.out ./...
+        
+
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    needs: 
+        - lint
+        - test 
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Авторизация в Registry только если это не PR (чтобы не светить секреты в форках)
+      - name: Log in to Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Генерация тегов по заданным правилам
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            # Всегда: sha-<короткий хеш коммита>
+            type=sha,prefix=sha-,format=short
+            # Для git-тегов вида vX.Y.Z: создает тег vX.Y.Z
+            type=semver,pattern=v{{version}}
+            # Тег latest: только для git-тегов (v*) или опубликованных релизов
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release' }}
+
+      # Сборка, кэширование в GHA и пуш образа
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          # Пушим только при push в ветку, тег или релиз (на PR только проверяем сборку)
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Кэширование слоев в GitHub Actions Cache
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          
+
+
