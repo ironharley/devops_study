@@ -1,0 +1,7 @@
+pulse установлен/обновлён (release {{ .Release.Name }}, namespace {{ .Release.Namespace }}).
+
+Проверь:
+  kubectl -n {{ .Release.Namespace }} get pods,svc,ingress,hpa -l app.kubernetes.io/instance={{ .Release.Name }}
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ include "pulse.fullname" . }}
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "pulse.fullname" . }} 8080:{{ .Values.service.port }}
+  curl.exe -s http://127.0.0.1:8080/readyz

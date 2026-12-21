@@ -1,0 +1,91 @@
+# TODO: Deployment. Заполни всё, что помечено TODO, и проверь kubectl kustomize.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pulse
+  labels:
+    app.kubernetes.io/name: pulse
+spec:
+  replicas: 2
+  # TODO: стратегия RollingUpdate — обновление без недоступных реплик
+  strategy:
+     type: RollingUpdate
+     rollingUpdate:
+       maxUnavailable: 0
+       maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pulse
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pulse
+    spec:
+      automountServiceAccountToken: false
+      # TODO: pod-level securityContext
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+
+      containers:
+        - name: pulse
+          # TODO: образ с фиксированным тегом + imagePullPolicy
+          #       (для локально собранного example/pulse:* — IfNotPresent)
+          image: docker.io/sbtdev/devops_study:sha-0f8e6cc
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: pulse-config
+            - secretRef:
+                name: pulse-secret
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          # TODO: startupProbe -> /healthz (для медленного старта)
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            failureThreshold: 30
+            periodSeconds: 5
+            
+          # TODO: livenessProbe -> /healthz (никогда не должен зависеть от БД)
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          # TODO: readinessProbe -> /readyz (зависимости: БД/Redis)
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+
+          # TODO: resources.requests/limits (HPA без requests не работает!)
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"            
+          # TODO: container-level securityContext:
+          #       allowPrivilegeEscalation: false, readOnlyRootFilesystem: true,
+          #       capabilities.drop: ["ALL"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+      terminationGracePeriodSeconds: 20

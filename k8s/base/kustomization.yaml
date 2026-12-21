@@ -1,0 +1,18 @@
+# TODO: kustomization — собери все манифесты и задай namespace/тег образа.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: pulse
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.example.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+
+images:
+  - name: docker.io/sbtdev/devops_study
+    newTag: sha-0f8e6cc

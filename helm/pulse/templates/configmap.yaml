@@ -1,0 +1,10 @@
+{{- /* ConfigMap: несекретные настройки из .Values.config.
+   Deployment уже ссылается на {{ include "pulse.fullname" . }}-config — имя не меняй. */ -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "pulse.fullname" . }}-config
+  labels:
+    {{- include "pulse.labels" . | nindent 4 }}
+data:
+  {{- toYaml .Values.config | nindent 2 }}

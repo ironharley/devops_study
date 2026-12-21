@@ -1,0 +1,18 @@
+# TODO: HPA. CPU 70%, min 2, max 6, autoscaling/v2.
+# Помни: HPA читает метрики из metrics-server и требует resources.requests у контейнера.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pulse
+  labels:
+    app.kubernetes.io/name: pulse
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: pulse
+  minReplicas: 2  # TODO
+  maxReplicas: 6  # TODO
+  metrics:      # TODO: Resource cpu, Utilization, averageUtilization
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}

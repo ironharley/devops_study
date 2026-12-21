@@ -1,0 +1,14 @@
+# TODO: Namespace для pulse.
+# Подсказка: labels с pod-security.kubernetes.io/enforce/audit/warn: restricted —
+# это проверит, что securityContext в Deployment действительно полный.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pulse
+  labels: 
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest  

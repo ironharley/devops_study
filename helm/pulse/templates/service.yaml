@@ -1,0 +1,17 @@
+{{- /* Service готов — но проверь: selector должен совпадать с selectorLabels пода,
+   порт сервиса из .Values.service.port, targetPort — 8080 (или имя порта http). */ -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "pulse.fullname" . }}
+  labels:
+    {{- include "pulse.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: 8080 # TODO: можно заменить на имя порта (http)
+      protocol: TCP
+  selector:
+    {{- include "pulse.selectorLabels" . | nindent 4 }}

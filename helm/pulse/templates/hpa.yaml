@@ -1,0 +1,25 @@
+{{- /* TODO: HPA (autoscaling/v2).
+   Условие: .Values.autoscaling.enabled.
+   scaleTargetRef -> Deployment с именем include "pulse.fullname" .
+   minReplicas / maxReplicas — из .Values.autoscaling.
+   metrics: Resource cpu, target type Utilization,
+   averageUtilization: .Values.autoscaling.targetCPUUtilizationPercentage */ -}}
+{{- if .Values.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "pulse.fullname" . }}
+  labels:
+    {{- include "pulse.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "pulse.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  # TODO: metrics (CPU Utilization)
+  metrics:      
+   - type: Resource
+     resource: {name: cpu, target: {type: Utilization, averageUtilization:  {{ .Values.autoscaling.targetCPUUtilizationPercentage }}}}
+{{- end }}
