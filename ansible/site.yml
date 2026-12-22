@@ -1,0 +1,12 @@
+---
+- name: Configure pulse host
+  hosts: app
+  become: true
+  vars_files:
+    - group_vars/vault.yml
+  roles: 
+    - common
+    - docker
+    - nginx
+    - app
+

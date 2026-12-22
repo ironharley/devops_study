@@ -1,0 +1,30 @@
+- name: Ensure application directory exists
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Run pulse container
+  community.docker.docker_container:
+    name: "{{ app_name }}"
+    image: "{{ app_image }}"
+    state: started
+    restart_policy: unless-stopped
+    pull: missing
+    published_ports:
+      - "127.0.0.1:{{ app_port }}:8080"
+    env:
+      PORT: "8080"
+      DB_ADDR: "{{ db_addr }}"
+      REDIS_ADDR: "{{ redis_addr }}"
+      POSTGRES_PASSWORD: "{{ postgres_password }}"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    comparisons:
+      image: strict

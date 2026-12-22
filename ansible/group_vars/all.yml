@@ -1,0 +1,16 @@
+---
+timezone: Europe/Minsk
+deploy_user: deploy
+
+ssh_public_key: ""
+
+app_name: pulse
+app_dir: /opt/pulse
+app_image: "docker.io/sbtdev/devops_study:v1.0.0"
+app_port: 8080 
+listen_port: 80 
+server_name: pulse.local
+db_addr: "postgres:5432" 
+redis_addr: "redis:6379"
+
+postgres_password: "{{ vault_postgres_password }}"

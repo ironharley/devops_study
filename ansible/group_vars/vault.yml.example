@@ -1,0 +1,14 @@
+# Создай зашифрованный group_vars/vault.yml (в WSL):
+#
+#   ansible-vault encrypt_string 'change_me' --name 'vault_postgres_password' > group_vars/vault.yml
+#
+# Получится примерно так:
+#
+# vault_postgres_password: !vault |
+#           $ANSIBLE_VAULT;1.1;AES256
+#           6231...
+#
+# Запуск: ansible-playbook site.yml --ask-vault-pass
+#   (или в ansible.cfg: vault_password_file = ~/.vault_pass, сам файл с паролем — chmod 600, вне репо)
+# Зашифрованный vault.yml коммитить можно; пароль от vault и расшифрованные значения — нет.
+# Не коммить сам vault.yml.example как vault.yml без шифрования!

@@ -1,0 +1,76 @@
+---
+# TODO: docker — установка Docker Engine из официального репозитория:
+#
+# 1) каталог /etc/apt/keyrings (file: state directory, mode "0755")
+# 3) apt_repository: файл docker, репозиторий
+#    deb [arch=<amd64> signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu <jammy> stable
+#    (arch и release удобно взять из ansible_facts: architecture / distribution_release,
+#     x86_64 -> amd64, aarch64 -> arm64)
+# 4) apt: docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin
+#    (update_cache: true)
+# 5) systemd (или service): docker enabled: true, state: started
+# 6) user: "{{ deploy_user }}" в группу docker (append: true)
+#
+# После установки docker-ce в WSL команда docker будет /usr/bin/docker (а не docker.exe с Windows).
+# python3-docker (SDK для модулей community.docker) в WSL уже установлен.
+
+# 1) Создание каталога для GPG-ключей репозитория
+- name: Ensure /etc/apt/keyrings directory exists
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+# 2) Установка необходимых зависимостей для работы с HTTPS-репозиториями
+- name: Install prerequisite packages
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+    state: present
+    update_cache: true
+
+# 3) Скачивание официального GPG-ключа Docker
+- name: Download Docker official GPG key
+  ansible.builtin.get_url:
+    url: "https://download.docker.com/linux/ubuntu/gpg"
+    dest: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+
+# 4) Добавление репозитория Docker в sources.list.d
+- name: Add Docker APT repository
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [arch={{ 'amd64' if ansible_architecture == 'x86_64' else 'arm64' }}
+      signed-by=/etc/apt/keyrings/docker.asc]
+      https://download.docker.com/linux/ubuntu
+      {{ ansible_distribution_release }} stable
+    filename: docker
+    state: present
+
+# 5) Установка Docker Engine и плагинов (Buildx, Compose)
+- name: Install Docker packages
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+# 6) Запуск и добавление службы Docker в автозагрузку
+- name: Ensure Docker service is started and enabled
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Добавить пользователя в группу docker
+  ansible.builtin.user:
+    name: "{{ deploy_user }}"
+    groups: docker
+    append: true
+  when: deploy_user is defined and deploy_user | length > 0
+
