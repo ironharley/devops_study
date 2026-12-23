@@ -1,0 +1,37 @@
+groups:
+  - name: pulse_service_alerts
+    rules:
+      # 1. Доступность инстанса
+      - alert: PulseTargetDown
+        expr: up{job="pulse"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Сервис Pulse недоступен ({{ $labels.instance }})"
+          description: "Таргет job='pulse' ({{ $labels.instance }}) не отвечает более 1 минуты."
+
+      # 2. Доля 5xx ошибок > 5% за 5 минут
+      - alert: PulseHighErrorRate
+        expr: |
+          (
+            sum(rate(pulse_http_requests_total{job="pulse", status=~"5.."}[5m]))
+            /
+            sum(rate(pulse_http_requests_total{job="pulse"}[5m]))
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Высокий процент 5xx ошибок в Pulse (> 5%)"
+          description: 'Доля 5xx ответов составляет {{ printf "%.2f" $value }}% за последние 5 минут.'
+
+      # 3. Дополнительный алерт: аномально высокий RPS (нагрузка > 500 req/s)
+      - alert: PulseHighRPS
+        expr: sum(rate(pulse_http_requests_total{job="pulse"}[2m])) > 500
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Аномальный рост трафика (RPS) на Pulse"
+          description: 'Текущий RPS на сервис Pulse достиг {{ printf "%.1f" $value }} req/s (порог: 500 req/s).'
