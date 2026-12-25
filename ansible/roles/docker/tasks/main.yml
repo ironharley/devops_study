@@ -1,19 +1,4 @@
 ---
-# TODO: docker — установка Docker Engine из официального репозитория:
-#
-# 1) каталог /etc/apt/keyrings (file: state directory, mode "0755")
-# 3) apt_repository: файл docker, репозиторий
-#    deb [arch=<amd64> signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu <jammy> stable
-#    (arch и release удобно взять из ansible_facts: architecture / distribution_release,
-#     x86_64 -> amd64, aarch64 -> arm64)
-# 4) apt: docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin
-#    (update_cache: true)
-# 5) systemd (или service): docker enabled: true, state: started
-# 6) user: "{{ deploy_user }}" в группу docker (append: true)
-#
-# После установки docker-ce в WSL команда docker будет /usr/bin/docker (а не docker.exe с Windows).
-# python3-docker (SDK для модулей community.docker) в WSL уже установлен.
-
 # 1) Создание каталога для GPG-ключей репозитория
 - name: Ensure /etc/apt/keyrings directory exists
   ansible.builtin.file:

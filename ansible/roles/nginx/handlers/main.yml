@@ -1,5 +1,4 @@
 ---
-# TODO: handler "Reload nginx" — ansible.builtin.systemd (или service), name: nginx, state: reloaded
 - name: Validate nginx config
   ansible.builtin.command: nginx -t
   changed_when: false

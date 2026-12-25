@@ -1,4 +1,3 @@
-# TODO: Ingress. Хост pulse.local, класс nginx, путь / -> Service pulse:80.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -15,6 +14,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: "pulse"   # TODO
+                name: pulse
                 port:
-                  number: 80  # TODO
+                  number: 80

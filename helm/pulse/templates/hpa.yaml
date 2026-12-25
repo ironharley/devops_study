@@ -1,9 +1,3 @@
-{{- /* TODO: HPA (autoscaling/v2).
-   Условие: .Values.autoscaling.enabled.
-   scaleTargetRef -> Deployment с именем include "pulse.fullname" .
-   minReplicas / maxReplicas — из .Values.autoscaling.
-   metrics: Resource cpu, target type Utilization,
-   averageUtilization: .Values.autoscaling.targetCPUUtilizationPercentage */ -}}
 {{- if .Values.autoscaling.enabled }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -18,8 +12,7 @@ spec:
     name: {{ include "pulse.fullname" . }}
   minReplicas: {{ .Values.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
-  # TODO: metrics (CPU Utilization)
-  metrics:      
+  metrics:
    - type: Resource
      resource: {name: cpu, target: {type: Utilization, averageUtilization:  {{ .Values.autoscaling.targetCPUUtilizationPercentage }}}}
 {{- end }}

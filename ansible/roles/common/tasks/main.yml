@@ -1,16 +1,11 @@
 ---
-# TODO: common — базовая настройка хоста. Подсказки по шагам:
-# 1) apt: update_cache: true + cache_valid_time: 3600; 
-- name: установить пакеты 1
+- name: Install essential system packages
   ansible.builtin.apt:
     update_cache: true
     upgrade: safe
     cache_valid_time: 3600
 
-#    ca-certificates, curl, gnupg, ufw, python3, python3-apt
-#    (+ openssh-server — в WSL sshd не установлен, иначе handler "Reload sshd" упадёт:
-#     сервиса ssh просто нет. На реальной VM sshd уже есть)- name: 
-- name: Install essential system packages
+- name: Install base packages
   ansible.builtin.package:
     name:
       - ca-certificates
@@ -22,29 +17,26 @@
       - openssh-server
     state: present
 
-# 2) timezone (community.general.timezone): name: "{{ timezone }}"
 - name: Set system timezone
   community.general.timezone:
     name: "{{ timezone }}"
-# 3) user: name "{{ deploy_user }}", groups: sudo, append: true, shell: /bin/bash, create_home: true
-- name: Create deploy_user
+
+- name: Create deploy user
   ansible.builtin.user:
     name: "{{ deploy_user }}"
     groups: sudo
     append: true
     shell: /bin/bash
     create_home: true
-  
-# 4) ansible.posix.authorized_key для deploy: key "{{ ssh_public_key }}",
-#    только when: ssh_public_key | default('') | length > 0
-- name: Deploy authorized SSH keys for admin users
+
+- name: Deploy authorized SSH keys for deploy user
   ansible.posix.authorized_key:
     user: "{{ deploy_user }}"
     state: present
     key: "{{ ssh_public_key }}"
   when: ssh_public_key | default('') | length > 0
-# 5) ufw (community.general.ufw):
-- name: Настроить политики UFW по умолчанию
+
+- name: Set default UFW policies
   community.general.ufw:
     direction: "{{ item.direction }}"
     policy: "{{ item.policy }}"
@@ -52,7 +44,7 @@
     - { direction: incoming, policy: deny }
     - { direction: outgoing, policy: allow }
 
-- name: Разрешить входящий TCP-трафик на нужные порты
+- name: Allow incoming TCP traffic on required ports
   community.general.ufw:
     rule: allow
     direction: in
@@ -63,13 +55,10 @@
     - "{{ listen_port }}"
     - 443
 
-- name: Включить UFW
+- name: Enable UFW
   community.general.ufw:
     state: enabled
-# 6) SSH hardening: положить файл /etc/ssh/sshd_config.d/99-hardening.conf
-#    (PasswordAuthentication no, PermitRootLogin no) через ansible.builtin.copy + content: |
-#    и notify handler "Reload sshd".
-#    ВАЖНО: на реальной VM сначала убедись, что вход по ключу работает, иначе отрежешь себе доступ!
+
 - name: Configure SSH hardening
   ansible.builtin.copy:
     dest: /etc/ssh/sshd_config.d/99-hardening.conf

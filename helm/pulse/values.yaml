@@ -1,12 +1,8 @@
-# TODO: заполни значения. Шаблоны в templates/ уже ссылаются на эти ключи.
-# Подсказка: значения по умолчанию должны давать рабочий релиз без --set,
-# а --set / -f my-values.yaml должны переопределять образ, реплики, ресурсы, ingress, autoscaling.
-
-replicaCount: 2 # TODO: сколько реплик (учти: при включённом HPA replicas не задаётся)
+replicaCount: 2 # используется, если autoscaling.enabled: false
 
 image:
-  repository: docker.io/sbtdev/devops_study # TODO: например docker.io/sbtdev/devops_study
-  tag: "sha-0f8e6cc" # пусто -> используется .Chart.AppVersion (см. шаблон Deployment)
+  repository: docker.io/sbtdev/devops_study
+  tag: "sha-0f8e6cc" # если пусто — используется .Chart.AppVersion
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -19,8 +15,7 @@ serviceAccount:
 
 podAnnotations: {}
 
-# TODO: pod-level securityContext (runAsNonRoot, runAsUser/runAsGroup/fsGroup, seccompProfile RuntimeDefault)
-podSecurityContext: 
+podSecurityContext:
   runAsNonRoot: true
   runAsUser: 10050
   runAsGroup: 10050
@@ -29,9 +24,7 @@ podSecurityContext:
   seccompProfile:
     type: RuntimeDefault
 
-
-# TODO: container-level securityContext (allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities.drop: [ALL])
-securityContext: 
+securityContext:
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: true
   runAsNonRoot: true
@@ -39,7 +32,6 @@ securityContext:
   capabilities:
     drop:
       - ALL
-
 
 service:
   type: ClusterIP
@@ -49,11 +41,6 @@ ingress:
   enabled: true
   className: nginx
   annotations: {}
-  # TODO: hosts:
-  #   - host: pulse.local
-  #     paths:
-  #       - path: /
-  #         pathType: Prefix
   hosts:
     - host: pulse.local
       paths:
@@ -61,8 +48,7 @@ ingress:
           pathType: Prefix
   tls: []
 
-# TODO: requests/limits (без requests HPA не сможет считать CPU)
-resources: 
+resources:
   requests:
     cpu: "100m"
     memory: "256Mi"
@@ -72,11 +58,10 @@ resources:
 
 autoscaling:
   enabled: true
-  minReplicas: 2 # TODO
-  maxReplicas: 6 # TODO
-  targetCPUUtilizationPercentage: 70 # TODO
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
 
-# TODO: несекретная конфигурация приложения (PORT, DB_ADDR, REDIS_ADDR)
 config:
   DB_ADDR: postgres:5432
   PORT: "8080"
@@ -85,7 +70,7 @@ config:
 secret:
   create: true
   existingSecret: "" # если задан — Secret из чарта не создаётся, Deployment берёт этот
-  data: 
+  data:
     POSTGRES_PASSWORD: "change_me"
 
 probes:

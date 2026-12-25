@@ -1,7 +1,5 @@
 ---
-# TODO: handler "Reload sshd" — перезагрузить sshd (Debian/Ubuntu: сервис ssh).
-# Подсказка: ansible.builtin.service (или systemd), name: ssh, state: reloaded.
-# On WSL сервис ssh существует, только если установлен openssh-server.
+# На WSL сервис ssh существует, только если установлен openssh-server.
 - name: Reload sshd
   ansible.builtin.systemd_service:
     name: "{{ ssh_service_name | default('ssh') }}"

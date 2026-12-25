@@ -1,15 +1,4 @@
 ---
-# TODO: nginx:
-#
-# 1) apt: nginx (state: present)
-# 2) удалить /etc/nginx/sites-enabled/default (file: state absent) + notify "Reload nginx"
-#    В WSL default-сайт сейчас включён (остался от твоего теста playbook.yml) —
-#    без удаления новый server с default_server на порту {{ listen_port }} даст конфликт конфига.
-# 3) template: src pulse.conf.j2 -> /etc/nginx/sites-available/pulse.conf
-#    (owner/group root, mode "0644") + notify "Reload nginx"
-# 4) симлинк sites-available/pulse.conf -> sites-enabled/pulse.conf
-#    (file: src ..., dest /etc/nginx/sites-enabled/pulse.conf, state: link) + notify "Reload nginx"
-# 5) systemd (или service): nginx enabled: true, state: started
 - name: Install Nginx package
   ansible.builtin.package:
     name: nginx
