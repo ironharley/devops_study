@@ -78,7 +78,7 @@ Prometheus подхватывает `monitoring/prometheus/alert_rules.yml` (dow
 ### Kubernetes: kustomize и Helm
 
 ```bash
-# base: перед применением заменить secret.example.yaml на реальный Secret
+# base: перед применением заменить change_me в secret.example.yaml (файл включён в kustomization)
 kubectl apply -k k8s/base
 
 # или Helm-чарт
@@ -116,7 +116,7 @@ terraform destroy                              # убрать стенд за с
 
 ```bash
 cd ansible
-ansible-playbook -i inventory.ini site.yml --ask-vault-pass
+ansible-playbook site.yml --ask-vault-pass     # или пароль в ~/.vault_pass (см. ansible.cfg)
 ```
 
 Роли идемпотентны (`common` → `docker` → `nginx` → `app`), секреты в `group_vars/vault.yml`
@@ -126,9 +126,9 @@ ansible-playbook -i inventory.ini site.yml --ask-vault-pass
 ### Скрипты эксплуатации
 
 ```bash
-scripts/healthcheck.sh http://127.0.0.1:8080/healthz 5 2   # ретраи с таймаутом
-scripts/pg_backup.sh pulse /path/to/backups                 # дамп PostgreSQL
-scripts/log_report.sh /var/log/pulse.log                    # сводка по ошибкам/статусам
+scripts/healthcheck.sh http://127.0.0.1:8080/healthz 5 2   # ретраи и таймаут
+BACKUP_DIR=/var/backups/postgresql scripts/pg_backup.sh pulse 7   # дамп PostgreSQL + retention
+scripts/log_report.sh /var/log/nginx/access.log             # сводка по access.log
 ```
 
 ## Сервис pulse
