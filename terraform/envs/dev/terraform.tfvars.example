@@ -1,0 +1,5 @@
+name_prefix    = "tf-pulse-dev-app"
+app_port       = 8080
+postgres_image = "postgres:16-alpine"
+redis_image    = "redis:7-alpine"
+app_image      = "sbtdev/devops_study:v1.0.0"
