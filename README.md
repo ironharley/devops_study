@@ -65,11 +65,11 @@ curl -s localhost:8080/readyz    # {"checks":{"db":"ok","redis":"ok"},"status":"
 ```
 
 | Что | URL |
-|---|---|
-| pulse | http://localhost:8080 |
-| Prometheus | http://localhost:9090 |
-| Alertmanager | http://localhost:9093 |
-| Grafana (admin / пароль из `GF_SECURITY_ADMIN_PASSWORD`) | http://localhost:3000 |
+| --- | --- |
+| pulse | <http://localhost:8080> |
+| Prometheus | <http://localhost:9090> |
+| Alertmanager | <http://localhost:9093> |
+| Grafana (admin / пароль из `GF_SECURITY_ADMIN_PASSWORD`) | <http://localhost:3000> |
 
 Дашборд и datasource в Grafana создаются автоматически из `monitoring/grafana/provisioning`.
 Prometheus подхватывает `monitoring/prometheus/alert_rules.yml` (down target, высокий процент
@@ -136,7 +136,7 @@ scripts/log_report.sh /var/log/nginx/access.log             # сводка по 
 Go, только стандартная библиотека, без внешних зависимостей.
 
 | Метод | Путь | Назначение |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/healthz` | liveness-проба, всегда `200 ok` |
 | GET | `/readyz` | readiness: TCP-проверка `DB_ADDR` и `REDIS_ADDR` (если заданы) |
 | GET | `/metrics` | Prometheus: `pulse_http_requests_total`, `pulse_uptime_seconds`, `pulse_build_info` |
@@ -145,7 +145,7 @@ Go, только стандартная библиотека, без внешн�
 | POST | `/api/items` | создать элемент: `{"name":"alpha"}` |
 
 | Переменная | По умолчанию | Описание |
-|---|---|---|
+| --- | --- | --- |
 | `PORT` | `8080` | порт HTTP |
 | `DB_ADDR` | — | адрес PostgreSQL, например `postgres:5432` |
 | `REDIS_ADDR` | — | адрес Redis, например `redis:6379` |
